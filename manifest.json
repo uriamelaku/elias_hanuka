@@ -1,0 +1,15 @@
+{
+  "name": "אליאס חנוכה",
+  "short_name": "אליאס חנוכה",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1d4a",
+  "theme_color": "#0b1d4a",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

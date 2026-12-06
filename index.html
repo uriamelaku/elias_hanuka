@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0b1d4a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="אליאס חנוכה">
+  <title>אליאס חנוכה</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- מסך בית -->
+    <section class="screen" id="screen-home">
+      <div class="home-top">
+        <div class="logo" aria-hidden="true"><img src="icon.svg" alt=""></div>
+        <h1>אליאס<br><span class="gold">חנוכה</span></h1>
+        <p class="sub">משחק המילים המשפחתי</p>
+      </div>
+      <div class="stack">
+        <button class="btn btn-gold" id="btn-continue" hidden>המשך משחק שמור</button>
+        <button class="btn btn-gold" id="btn-new">משחק חדש</button>
+        <button class="btn btn-ghost" id="btn-words">המילים שלנו</button>
+        <button class="btn btn-ghost" id="btn-rules">איך משחקים?</button>
+      </div>
+      <p class="tiny" id="word-count"></p>
+    </section>
+
+    <!-- הגדרות משחק -->
+    <section class="screen" id="screen-setup">
+      <header class="bar">
+        <button class="icon-btn" data-go="home" aria-label="חזרה">→</button>
+        <h2>משחק חדש</h2>
+        <span></span>
+      </header>
+      <div class="content">
+        <label class="field">
+          <span>שם הקבוצה הראשונה</span>
+          <input id="team0" type="text" maxlength="20" placeholder="המכבים" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>שם הקבוצה השנייה</span>
+          <input id="team1" type="text" maxlength="20" placeholder="החשמונאים" autocomplete="off">
+        </label>
+        <div class="field">
+          <span>זמן לכל תור</span>
+          <div class="seg" id="seg-time">
+            <button data-sec="45">45 שנ׳</button>
+            <button data-sec="60" class="on">60 שנ׳</button>
+            <button data-sec="90">90 שנ׳</button>
+            <button data-sec="120">2 דק׳</button>
+          </div>
+        </div>
+        <div class="field">
+          <span>צלילים ורטט</span>
+          <div class="seg" id="seg-sound">
+            <button data-sound="1" class="on">פועל</button>
+            <button data-sound="0">כבוי</button>
+          </div>
+        </div>
+      </div>
+      <div class="bottom">
+        <button class="btn btn-gold" id="btn-start-game">יאללה, מתחילים!</button>
+      </div>
+    </section>
+
+    <!-- בין תורות -->
+    <section class="screen" id="screen-ready">
+      <header class="bar">
+        <button class="icon-btn" data-go="home" aria-label="לבית">⌂</button>
+        <h2 id="round-label">סבב 1</h2>
+        <span></span>
+      </header>
+      <div class="content center">
+        <div class="scoreboard" id="scoreboard"></div>
+        <p class="turn-of">התור של</p>
+        <p class="turn-team" id="ready-team"></p>
+        <p class="hint">מעבירים את הטלפון למי שמסביר בקבוצה.<br>שאר הקבוצה מנחשת!</p>
+      </div>
+      <div class="bottom stack">
+        <button class="btn btn-gold btn-big" id="btn-go">התחל תור ▶</button>
+        <button class="btn btn-ghost" id="btn-end-game">סיים משחק</button>
+        <p class="tiny" id="end-note"></p>
+      </div>
+    </section>
+
+    <!-- משחק -->
+    <section class="screen" id="screen-play">
+      <header class="play-bar">
+        <span class="play-team" id="play-team"></span>
+        <span class="timer" id="timer">60</span>
+        <span class="play-score" id="play-score" dir="ltr">0</span>
+      </header>
+      <div class="timebar"><div id="timebar-fill"></div></div>
+      <div class="card-area" id="card-area">
+        <div class="card" id="card"><span id="word"></span></div>
+        <p class="swipe-hint">אפשר גם להחליק: ימינה = הצלחתי, שמאלה = דלג</p>
+      </div>
+      <div class="actions">
+        <button class="btn-act btn-ok" id="btn-ok">✓<span>הצלחתי</span></button>
+        <button class="btn-act btn-skip" id="btn-skip">✗<span>דלג</span></button>
+      </div>
+      <button class="pause-btn" id="btn-pause" aria-label="השהה">❚❚</button>
+      <div class="overlay" id="pause-overlay" hidden>
+        <div class="overlay-box">
+          <h2>המשחק מושהה</h2>
+          <button class="btn btn-gold" id="btn-resume">המשך</button>
+          <button class="btn btn-ghost" id="btn-abort-turn">בטל את התור (בלי ניקוד)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- מילה אחרונה -->
+    <section class="screen" id="screen-last">
+      <div class="content center">
+        <p class="times-up">⏰ נגמר הזמן!</p>
+        <p class="hint">מילה אחרונה, כולם יכולים לנחש:</p>
+        <div class="card small"><span id="last-word"></span></div>
+        <p class="hint">מי ניחש ראשון?</p>
+      </div>
+      <div class="bottom stack" id="last-buttons"></div>
+    </section>
+
+    <!-- סיכום תור -->
+    <section class="screen" id="screen-summary">
+      <header class="bar">
+        <span></span>
+        <h2>סיכום התור</h2>
+        <span></span>
+      </header>
+      <div class="content">
+        <p class="summary-total" id="summary-total"></p>
+        <p class="tiny">טעיתם? לחצו על מילה כדי לתקן</p>
+        <ul class="word-list" id="summary-list"></ul>
+      </div>
+      <div class="bottom">
+        <button class="btn btn-gold" id="btn-confirm-turn">אישור, ממשיכים</button>
+      </div>
+    </section>
+
+    <!-- סוף משחק -->
+    <section class="screen" id="screen-end">
+      <div class="content center">
+        <div class="logo" aria-hidden="true">🏆</div>
+        <p class="turn-of" id="end-title"></p>
+        <p class="turn-team" id="end-winner"></p>
+        <div class="scoreboard" id="end-scoreboard"></div>
+      </div>
+      <div class="bottom stack">
+        <button class="btn btn-gold" id="btn-rematch">משחק חוזר (אותן קבוצות)</button>
+        <button class="btn btn-ghost" data-go="home">למסך הבית</button>
+      </div>
+    </section>
+
+    <!-- המילים שלנו -->
+    <section class="screen" id="screen-words">
+      <header class="bar">
+        <button class="icon-btn" data-go="home" aria-label="חזרה">→</button>
+        <h2>המילים שלנו</h2>
+        <span></span>
+      </header>
+      <div class="content">
+        <p class="tiny">אפשר להוסיף כמה מילים בבת אחת, כל מילה בשורה חדשה או מופרדת בפסיק.</p>
+        <textarea id="new-words" rows="4" placeholder="סבתא רחל&#10;הסופגניות של דודה&#10;..."></textarea>
+        <button class="btn btn-gold" id="btn-add-words">הוסף</button>
+        <p class="list-head" id="custom-count"></p>
+        <ul class="word-list" id="custom-list"></ul>
+      </div>
+    </section>
+
+    <!-- חוקים -->
+    <section class="screen" id="screen-rules">
+      <header class="bar">
+        <button class="icon-btn" data-go="home" aria-label="חזרה">→</button>
+        <h2>איך משחקים?</h2>
+        <span></span>
+      </header>
+      <div class="content rules">
+        <p>🕎 מתחלקים לשתי קבוצות ומשחקים על טלפון אחד.</p>
+        <p>⏱️ בכל תור, אחד מהקבוצה מסביר כמה שיותר מילים עד שהזמן נגמר. אסור להגיד את המילה עצמה או חלק ממנה.</p>
+        <p>✅ הקבוצה ניחשה? לוחצים <b>הצלחתי</b> וזה <b>‎+1</b>.</p>
+        <p>❌ קשה מדי? לוחצים <b>דלג</b> וזה <b>‎-1</b>.</p>
+        <p>⏰ כשהזמן נגמר יש מילה אחרונה, וכולם יכולים לנחש. מי שמנחש ראשון מקבל את הנקודה, גם הקבוצה השנייה.</p>
+        <p>📋 אחרי כל תור יש סיכום, ושם אפשר לתקן טעויות.</p>
+        <p>🔄 התור עובר לקבוצה השנייה. אפשר לסיים את המשחק מתי שרוצים, אבל רק אחרי ששתי הקבוצות שיחקו אותו מספר תורים.</p>
+        <p>💾 המשחק נשמר לבד, גם אם הדפדפן נסגר.</p>
+      </div>
+    </section>
+
+    <div class="toast" id="toast" hidden></div>
+  </div>
+
+  <script src="words.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
