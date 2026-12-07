@@ -130,9 +130,13 @@
     markSeg("seg-sound", "sound", setupSound ? 1 : 0);
   });
 
+  const emptyStats = () => ({ ok: 0, skip: 0, last: 0, best: null });
+  // משחקים ששמרו לפני שנוסף מעקב הסטטיסטיקה
+  const statsOf = (t) => (t.stats ||= emptyStats());
+
   function newGame(names, seconds, sound, used = []) {
     game = {
-      teams: names.map((name) => ({ name, score: 0, turns: 0 })),
+      teams: names.map((name) => ({ name, score: 0, turns: 0, stats: emptyStats() })),
       seconds,
       sound,
       current: 0,
@@ -454,6 +458,11 @@
 
   $("btn-confirm-turn").addEventListener("click", () => {
     const pts = turnPoints();
+    const t = game.turn, c = game.current;
+    const st = statsOf(game.teams[c]);
+    t.words.forEach((x) => (x.r === "ok" ? st.ok++ : st.skip++));
+    st.best = st.best === null ? pts[c] : Math.max(st.best, pts[c]);
+    if (t.last && t.last.to >= 0) statsOf(game.teams[t.last.to]).last++;
     game.teams[0].score += pts[0];
     game.teams[1].score += pts[1];
     game.teams[game.current].turns += 1;
@@ -473,9 +482,49 @@
       $("end-title").textContent = "המנצחים הם";
       $("end-winner").textContent = (a.score > b.score ? a : b).name;
     }
-    $("end-scoreboard").innerHTML = scoreboardHTML(a.score === b.score ? -1 : a.score > b.score ? 0 : 1);
+    $("end-stats").innerHTML = statsHTML();
     sfx.win();
     show("end");
+  }
+
+  function statsHTML() {
+    const [A, B] = game.teams.map((t) => {
+      const s = statsOf(t);
+      const tries = s.ok + s.skip;
+      return {
+        score: t.score,
+        ok: s.ok,
+        skip: s.skip,
+        last: s.last,
+        turns: t.turns,
+        avg: t.turns ? Math.round((t.score / t.turns) * 10) / 10 : 0,
+        best: s.best ?? 0,
+        rate: tries ? Math.round((s.ok / tries) * 100) : 0,
+      };
+    });
+    // better: "high" = המספר הגבוה מנצח, "low" = הנמוך מנצח, null = בלי הדגשה
+    const rows = [
+      ["נקודות", "score", "high"],
+      ["ניחושים נכונים", "ok", "high"],
+      ["דילוגים", "skip", "low"],
+      ["מילים אחרונות", "last", "high"],
+      ["אחוז הצלחה", "rate", "high", "%"],
+      ["ממוצע לתור", "avg", "high"],
+      ["התור הכי טוב", "best", "high"],
+      ["תורות", "turns", null],
+    ];
+    const cell = (v, other, better, unit = "") => {
+      const win = better && v !== other && (better === "high" ? v > other : v < other);
+      return `<td class="${win ? "win" : ""}"><bdi dir="ltr">${v}${unit}</bdi></td>`;
+    };
+    return `
+      <table class="stats">
+        <thead><tr><th></th><th>${esc(game.teams[0].name)}</th><th>${esc(game.teams[1].name)}</th></tr></thead>
+        <tbody>
+          ${rows.map(([label, k, better, unit]) => `
+            <tr class="${k === "score" ? "main" : ""}"><th>${label}</th>${cell(A[k], B[k], better, unit)}${cell(B[k], A[k], better, unit)}</tr>`).join("")}
+        </tbody>
+      </table>`;
   }
 
   $("btn-rematch").addEventListener("click", () => {

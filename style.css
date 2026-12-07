@@ -189,6 +189,22 @@ textarea { resize: vertical; margin-bottom: 10px; }
 .del { background: none; border: none; color: var(--red); font-size: 1.3rem; cursor: pointer; padding: 0 6px; }
 .list-head { color: var(--muted); font-weight: 700; margin: 18px 0 6px; }
 
+/* סוף משחק */
+.content.end-content { justify-content: flex-start; padding-top: 20px; }
+.logo.trophy { font-size: 3.6rem; }
+.end-content .turn-team { margin-bottom: 12px; }
+.stats { width: 100%; border-collapse: separate; border-spacing: 0 6px; font-size: 1rem; }
+.stats th, .stats td { padding: 9px 10px; text-align: center; }
+.stats thead th { color: var(--muted); font-size: .9rem; font-weight: 700; padding-bottom: 2px; }
+.stats tbody th { text-align: right; font-weight: 600; color: var(--text); white-space: nowrap; }
+.stats tbody tr { background: rgba(255, 255, 255, .07); }
+.stats tbody tr > :first-child { border-radius: 0 12px 12px 0; }
+.stats tbody tr > :last-child { border-radius: 12px 0 0 12px; }
+.stats td { font-size: 1.25rem; font-weight: 800; width: 25%; }
+.stats thead th { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 0; }
+.stats tr.main td { font-size: 1.6rem; }
+.stats td.win { color: var(--gold); }
+
 .rules p { line-height: 1.6; font-size: 1.05rem; margin: 0 0 14px; }
 
 .toast {
